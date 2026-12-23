@@ -9,3 +9,6 @@ Host github-work
   User git
   IdentitiesOnly yes
   IdentityFile ~/.config/git-identities/keys/work_github.pub
+
+Host *
+  IdentityAgent "~/Library/Group Containers/group.strongbox.mac.mcguill/agent.sock"
