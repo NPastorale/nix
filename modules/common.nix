@@ -55,6 +55,9 @@
     ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
       pinentry_mac
+      # Wireguard dependencies needed for the VPN container
+      wireguard-go
+      wireguard-tools
     ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       pinentry-curses

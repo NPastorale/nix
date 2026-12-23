@@ -31,7 +31,6 @@
       "firefox"
       "freelens"
       "ghostty"
-      "google-chrome"
       "keepassxc"
       "kicad"
       "protonvpn"
@@ -41,7 +40,7 @@
       "syncthing-app"
       "tailscale-app"
       "tidal"
-      "unnaturalscrollwheels"
+      "ungoogled-chromium"
       "utm"
       "visual-studio-code"
       "vorssaint"
@@ -96,12 +95,6 @@
         }
         {
           "if" = {
-            app-id = "com.google.Chrome";
-          };
-          run = "move-node-to-workspace 2";
-        }
-        {
-          "if" = {
             app-id = "com.apple.Safari";
           };
           run = "move-node-to-workspace 2";
@@ -125,6 +118,23 @@
           run = "layout floating";
         }
         {
+          # Touch ID / biometric prompt (e.g. KeePassXC quick unlock).
+          # Must match before the catch-all below, otherwise the prompt is
+          # moved to workspace 5 and focus follows it there.
+          "if" = {
+            app-id = "com.apple.LocalAuthentication.UIAgent";
+          };
+          run = "layout floating";
+        }
+        {
+          # TCC permission prompts (camera, mic, screen recording, ...).
+          # Same reason as above.
+          "if" = {
+            app-id = "com.apple.tcc.AuthorizationPromptService";
+          };
+          run = "layout floating";
+        }
+        {
           "if" = {
             app-id = "com.apple.finder";
           };
@@ -137,6 +147,9 @@
           run = "layout floating";
         }
         {
+          # AeroSpace >= 0.21.3 rejects callbacks with no `if`/matcher, so the
+          # catch-all needs an explicit always-true condition.
+          "if" = "true";
           run = "move-node-to-workspace 5";
         }
       ];
