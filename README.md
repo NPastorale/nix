@@ -8,7 +8,10 @@ Multi-machine Nix flake managing a MacBook Air (nix-darwin) and an XPS 13 (NixOS
 | ----------------------------- | ------------------------------------------- |
 | `flake.nix`                   | Entry point — defines both machines         |
 | `modules/common.nix`          | Shared system config (packages, tmux, etc.) |
-| `home-manager/nahue.nix`      | Shared user config (zsh, GPG, aliases)      |
+| `home-manager/nahue.nix`      | Shared user config (zsh, GPG, secrets)      |
+| `home-manager/git-identities.nix` | Git identities and SSH config deployment |
+| `git-identities/`             | Gitconfig templates and public keys         |
+| `.sops.yaml` / `secrets.yaml` | Encrypted secrets and age recipients        |
 | `hosts/air/configuration.nix` | macOS-specific: brew, aerospace, defaults   |
 | `hosts/xps/configuration.nix` | Linux-specific: Hyprland, ZFS, greetd, NM   |
 | `update.sh`                   | Auto-detects host and applies config        |
@@ -38,6 +41,27 @@ sudo nixos-rebuild switch --flake ~/Nix#xps
 ```bash
 nix flake check
 ```
+
+## Secrets
+
+Secrets (such as `CONTEXT7_API_KEY` and git user names/emails) are stored
+encrypted in `secrets.yaml` and decrypted at activation time by
+[sops-nix](https://github.com/Mic92/sops-nix). Only public age recipients live
+in `.sops.yaml`; private keys stay outside the repo at
+`~/.config/sops/age/keys.txt`.
+
+The checked-in `git-identities/*.gitconfig` files contain `__GIT_*__`
+placeholders. sops-nix renders the real files under
+`~/.config/sops-nix/secrets/rendered/` at activation time.
+
+Edit secrets with:
+
+```bash
+sops secrets.yaml
+```
+
+To add another machine, generate its age key, add the public key to
+`.sops.yaml`, and run `sops updatekeys secrets.yaml`.
 
 ## Initial NixOS Installation (XPS)
 
@@ -90,7 +114,7 @@ mount -t zfs rpool/home /mnt/home
 ### 5. Clone this repo and generate hardware config
 
 ```bash
-nix-shell -p git --run "git clone https://github.com/your-org/nix /mnt/etc/nixos"
+nix-shell -p git --run "git clone https://github.com/NPastorale/nix /mnt/etc/nixos"
 nixos-generate-config --root /mnt --dir /mnt/etc/nixos/hosts/xps
 ```
 

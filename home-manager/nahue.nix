@@ -1,9 +1,15 @@
-{ pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 let
-  pinentryPkg = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.pinentry_mac else pkgs.pinentry-curses;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+  pinentryPkg = if isDarwin then pkgs.pinentry_mac else pkgs.pinentry-curses;
   pinentryPath =
-    if pkgs.stdenv.hostPlatform.isDarwin then
+    if isDarwin then
       "${pinentryPkg}/Applications/pinentry-mac.app/Contents/MacOS/pinentry-mac"
     else
       "${pinentryPkg}/bin/pinentry-curses";
@@ -13,13 +19,31 @@ in
     ./git-identities.nix
   ];
 
+  # Secrets are stored encrypted in ../secrets.yaml and decrypted at activation
+  # time by sops-nix using the age key in ~/.config/sops/age/keys.txt. The
+  # secret files live outside the world-readable Nix store.
+  # CONTEXT7_API_KEY is currently only enabled on Darwin; add the XPS age
+  # recipient to .sops.yaml before enabling the secret there.
+  sops = {
+    defaultSopsFile = ../secrets.yaml;
+    age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
+    secrets = lib.mkIf isDarwin {
+      context7_api_key = { };
+      git_default_name = { };
+      git_personal_name = { };
+      git_personal_email = { };
+      git_work_name = { };
+      git_work_email = { };
+    };
+  };
+
   home = {
     username = "nahue";
-    homeDirectory = if pkgs.stdenv.hostPlatform.isDarwin then "/Users/nahue" else "/home/nahue";
+    homeDirectory = if isDarwin then "/Users/nahue" else "/home/nahue";
     stateVersion = "25.11";
     sessionVariables = {
       NIX_FLAKE_DIR = "$HOME/Nix";
-      CONTEXT7_API_KEY = "PLACEHOLDER";
+      SOPS_AGE_KEY_FILE = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
     };
 
     # Mole's `mo clean` wipes KeePassXC's recent-database state, stored in
@@ -94,6 +118,11 @@ in
       };
       initContent = ''
         export GPG_TTY=$(tty)
+      ''
+      + lib.optionalString isDarwin ''
+        if [ -r "${config.sops.secrets.context7_api_key.path}" ]; then
+          export CONTEXT7_API_KEY="$(cat "${config.sops.secrets.context7_api_key.path}")"
+        fi
       '';
     };
 
@@ -103,6 +132,8 @@ in
       viAlias = true;
       vimAlias = true;
       withNodeJs = true;
+      withRuby = false;
+      withPython3 = false;
       plugins = with pkgs.vimPlugins; [
         nvim-treesitter.withAllGrammars
       ];

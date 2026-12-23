@@ -1,6 +1,6 @@
 [user]
-	name = PLACEHOLDER
-	email = PLACEHOLDER
+	name = __GIT_WORK_NAME__
+	email = __GIT_WORK_EMAIL__
 	signingkey = ~/.config/git-identities/keys/work_signing.pub
 
 [commit]

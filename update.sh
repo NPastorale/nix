@@ -41,7 +41,7 @@ HOSTNAME=$(hostname -s)
 print_header "Flake update"
 print_step "Working directory: $(pwd)"
 print_step "Refreshing flake inputs"
-sudo -H nix flake update -vv
+nix flake update -vv
 
 print_header "Config switch"
 case "$HOSTNAME" in

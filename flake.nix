@@ -16,6 +16,11 @@
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -24,6 +29,7 @@
       nixpkgs,
       nix-darwin,
       home-manager,
+      sops-nix,
       ...
     }:
     {
@@ -35,6 +41,7 @@
           home-manager.darwinModules.home-manager
           {
             imports = [ ./hosts/air/configuration.nix ];
+            home-manager.sharedModules = [ sops-nix.homeManagerModules.sops ];
             home-manager.users.nahue = import ./home-manager/nahue.nix;
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
@@ -50,6 +57,7 @@
           home-manager.nixosModules.home-manager
           {
             imports = [ ./hosts/xps/configuration.nix ];
+            home-manager.sharedModules = [ sops-nix.homeManagerModules.sops ];
             home-manager.users.nahue = import ./home-manager/nahue.nix;
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;

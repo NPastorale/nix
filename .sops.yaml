@@ -1,0 +1,15 @@
+# Public age recipients for secrets.yaml. Private keys live outside the repo
+# (for the Mac: ~/.config/sops/age/keys.txt; back it up in a password manager).
+#
+# To add another machine, generate an age key on it:
+#   nix run nixpkgs#age -- age-keygen -o ~/.config/sops/age/keys.txt
+# and add its public key below, then re-encrypt with:
+#   SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt sops updatekeys secrets.yaml
+keys:
+  - &nahue_air age1dwg0hqr3tqpxtz2tqhfseclmyewswyydhsmv0m82ncyquxk9kqvqc7p07f
+
+creation_rules:
+  - path_regex: secrets\.yaml$
+    key_groups:
+      - age:
+          - *nahue_air

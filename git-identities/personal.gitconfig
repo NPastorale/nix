@@ -1,6 +1,6 @@
 [user]
-	name = NPastorale
-	email = npastorale@gmail.com
+	name = __GIT_PERSONAL_NAME__
+	email = __GIT_PERSONAL_EMAIL__
 	signingkey = 19F79A0DC23F20AB
 
 [commit]

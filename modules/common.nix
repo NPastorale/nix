@@ -22,6 +22,7 @@
   environment.systemPackages =
     with pkgs;
     [
+      age
       ansible
       bat
       btop
@@ -48,6 +49,7 @@
       opencode
       procps
       resvg
+      sops
       talosctl
       terraform
       vault
