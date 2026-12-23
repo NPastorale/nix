@@ -113,6 +113,12 @@
         }
         {
           "if" = {
+            app-id = "com.markmcguill.strongbox.pro";
+          };
+          run = "move-node-to-workspace 4";
+        }
+        {
+          "if" = {
             app-id = "com.apple.SecurityAgent";
           };
           run = "layout floating";
